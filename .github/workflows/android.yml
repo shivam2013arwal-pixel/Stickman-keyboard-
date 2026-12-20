@@ -1,0 +1,114 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  actions: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies (lockfile required)
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit + integration tests
+        run: npm test
+
+      - name: Production build (web server path — no DATABASE_URL needed)
+        run: npm run build
+
+      - name: Static export for Capacitor
+        run: npm run build:android
+
+      - name: Sync web assets into the Android project
+        run: npx cap sync android
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Gradle debug APK
+        working-directory: android
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew assembleDebug --stacktrace --info 2>&1 | tee /tmp/gradle.log | tail -40
+
+      - name: Publish gradle log on failure
+        if: failure()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          {
+            echo "### ❌ Gradle failed — log tail"
+            echo '```'
+            tail -150 /tmp/gradle.log 2>/dev/null || echo "(no gradle.log)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "Gradle build failed. Log tail:"
+            echo '```'
+            tail -200 /tmp/gradle.log 2>/dev/null || echo "(no gradle.log)"
+            echo '```'
+          } > /tmp/gradle_comment.md
+          if [ -n "${PR_NUMBER:-}" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" -F body=@/tmp/gradle_comment.md || true
+          fi
+
+      - name: Upload gradle log artifact
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gradle-log
+          path: /tmp/gradle.log
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stickman-keyboard-fighter-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      # Artifact CDN is not reachable from the dev sandbox — publish the APK
+      # on the apk-artifacts branch instead so it can be fetched over github.com.
+      - name: Publish APK to apk-artifacts branch
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          apk=android/app/build/outputs/apk/debug/app-debug.apk
+          test -f "$apk"
+          pub=/tmp/apkpub
+          rm -rf "$pub" && mkdir -p "$pub"
+          cp "$apk" "$pub/KeyboardWarriorStickman-debug.apk"
+          cd "$pub"
+          git init -q -b apk-artifacts .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" add .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "APK build ${GITHUB_SHA::10}"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" apk-artifacts
+          echo "APK published to apk-artifacts branch"
