@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Keyboard Warrior Stickman",
+  title: "Stickman Keyboard Fighter",
   description:
-    "Type words. Land hits. Every letter is a strike, Space is a heavy hit — five-level stickman typing beat'em up.",
+    "Frame-by-frame stickman fighting game: jump, guard, combo and KO — offline AI, practice and online rooms.",
 };
 
 export const viewport: Viewport = {

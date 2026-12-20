@@ -1,0 +1,147 @@
+{
+  "frameW": 180,
+  "frameH": 180,
+  "cols": 8,
+  "rows": 15,
+  "sheets": [
+    {
+      "file": "sheet0.png",
+      "fighter": "hero",
+      "glow": "#ff6a00"
+    },
+    {
+      "file": "sheet1.png",
+      "fighter": "shadow",
+      "glow": "#7c3aed"
+    },
+    {
+      "file": "sheet2.png",
+      "fighter": "cyber",
+      "glow": "#06b6d4"
+    },
+    {
+      "file": "sheet3.png",
+      "fighter": "fire",
+      "glow": "#ef4444"
+    },
+    {
+      "file": "sheet4.png",
+      "fighter": "lightning",
+      "glow": "#eab308"
+    }
+  ],
+  "anims": {
+    "idle": {
+      "row": 0,
+      "start": 0,
+      "frames": 8,
+      "fps": 8,
+      "repeat": -1
+    },
+    "walk": {
+      "row": 1,
+      "start": 0,
+      "frames": 8,
+      "fps": 10,
+      "repeat": -1
+    },
+    "run": {
+      "row": 2,
+      "start": 0,
+      "frames": 8,
+      "fps": 14,
+      "repeat": -1
+    },
+    "punch": {
+      "row": 3,
+      "start": 0,
+      "frames": 8,
+      "fps": 16,
+      "repeat": 0
+    },
+    "heavy": {
+      "row": 4,
+      "start": 0,
+      "frames": 8,
+      "fps": 12,
+      "repeat": 0
+    },
+    "kick": {
+      "row": 5,
+      "start": 0,
+      "frames": 8,
+      "fps": 16,
+      "repeat": 0
+    },
+    "jump": {
+      "row": 6,
+      "start": 0,
+      "frames": 8,
+      "fps": 10,
+      "repeat": 0
+    },
+    "air-attack": {
+      "row": 7,
+      "start": 0,
+      "frames": 8,
+      "fps": 14,
+      "repeat": 0
+    },
+    "guard": {
+      "row": 8,
+      "start": 0,
+      "frames": 8,
+      "fps": 6,
+      "repeat": -1
+    },
+    "hit": {
+      "row": 9,
+      "start": 0,
+      "frames": 8,
+      "fps": 14,
+      "repeat": 0
+    },
+    "knockback": {
+      "row": 10,
+      "start": 0,
+      "frames": 8,
+      "fps": 14,
+      "repeat": 0
+    },
+    "fall": {
+      "row": 11,
+      "start": 0,
+      "frames": 8,
+      "fps": 12,
+      "repeat": 0
+    },
+    "get-up": {
+      "row": 12,
+      "start": 0,
+      "frames": 8,
+      "fps": 12,
+      "repeat": 0
+    },
+    "victory": {
+      "row": 13,
+      "start": 0,
+      "frames": 8,
+      "fps": 8,
+      "repeat": -1
+    },
+    "defeat": {
+      "row": 14,
+      "start": 0,
+      "frames": 8,
+      "fps": 4,
+      "repeat": 0
+    },
+    "ko": {
+      "row": 11,
+      "start": 2,
+      "frames": 6,
+      "fps": 12,
+      "repeat": 0
+    }
+  }
+}
