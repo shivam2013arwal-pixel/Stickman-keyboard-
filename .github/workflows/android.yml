@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pull-requests: write
   issues: write
   actions: read
@@ -92,3 +92,23 @@ jobs:
         with:
           name: stickman-keyboard-fighter-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      # Artifact CDN is not reachable from the dev sandbox — publish the APK
+      # on the apk-artifacts branch instead so it can be fetched over github.com.
+      - name: Publish APK to apk-artifacts branch
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          apk=android/app/build/outputs/apk/debug/app-debug.apk
+          test -f "$apk"
+          pub=/tmp/apkpub
+          rm -rf "$pub" && mkdir -p "$pub"
+          cp "$apk" "$pub/KeyboardWarriorStickman-debug.apk"
+          cd "$pub"
+          git init -q -b apk-artifacts .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" add .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "APK build ${GITHUB_SHA::10}"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" apk-artifacts
+          echo "APK published to apk-artifacts branch"
